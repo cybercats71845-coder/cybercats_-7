@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Makkal ID - Privacy First Prototype</title>
+    <style>
+        body { font-family: Arial, sans-serif; display: flex; gap: 20px; padding: 20px; background-color: #f4f4f9; }
+        .panel { flex: 1; padding: 20px; border-radius: 8px; background: white; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        .official-panel { border-top: 5px solid #0056b3; }
+        .citizen-panel { border-top: 5px solid #3f4541; }
+        h2 { margin-top: 0; }
+        input, button { padding: 10px; margin-top: 10px; border-radius: 4px; border: 1px solid #ccc; width: 100%; box-sizing: border-box; }
+        button { background-color: #0056b3; color: white; cursor: pointer; border: none; font-weight: bold; }
+        button:hover { background-color: #004494; }
+        .btn-green { background-color: #28a745; }
+        .btn-green:hover { background-color: #218838; }
+        .hidden { display: none; }
+        .data-box { background: #e9ecef; padding: 10px; margin-top: 10px; border-radius: 4px; }
+        .alert { color: #856404; background-color: #fff3cd; padding: 10px; margin-top: 10px; border-radius: 4px; }
+    </style>
+</head>
+<body>
+
+    <div class="panel official-panel">
+        <h2>🏛️ Official Dashboard</h2>
+        <p>Enter Makkal ID to verify citizen status.</p>
+        
+        <input type="text" id="makkalIdInput" placeholder="e.g., MKL-123" value="MKL-123">
+        <button onclick="checkStatus()">Verify Status</button>
+
+        <div id="verifiedStatus" class="hidden data-box">
+            <strong>Status:</strong> <span style="color: green;">✅ Verified Farmer</span><br>
+            <strong>Name:</strong> Ramesh K.
+            <div class="alert">Private details are locked.</div>
+            <button onclick="requestAccess()">Request Detailed Access</button>
+        </div>
+
+        <div id="privateDetails" class="hidden data-box" style="border-left: 4px solid #28a745;">
+            <h4>🔓 Private Details Unlocked</h4>
+            <p><strong>Land Survey No:</strong> 142/A</p>
+            <p><strong>Annual Income:</strong> ₹1,20,000</p>
+            <p><strong>Bank A/C:</strong> XXXX-XXXX-9876</p>
+            <p style="color: red; font-size: 0.9em;">Access revokes in: <span id="timer">60</span> seconds</p>
+        </div>
+    </div>
+
+    <div class="panel citizen-panel">
+        <h2>📱 Citizen App</h2>
+        <p>Manage your data access requests here.</p>
+
+        <div id="notificationArea" class="hidden data-box" style="border-left: 4px solid #ffc107;">
+            <h4>🔔 New Request!</h4>
+            <p>A Revenue Official is requesting access to your private data for verification.</p>
+            <button class="btn-green" onclick="grantAccess()">Approve for 60 Seconds</button>
+        </div>
+        
+        <div id="approvedMessage" class="hidden alert" style="background-color: #d4edda; color: #155724;">
+            Access Granted! The official can now view your data temporarily.
+        </div>
+    </div>
+
+    <script>
+        // Simulating a database and consent state in the browser
+        let consentGranted = false;
+        let countdown;
+
+        function checkStatus() {
+            const id = document.getElementById('makkalIdInput').value;
+            if(id === "MKL-123") {
+                document.getElementById('verifiedStatus').classList.remove('hidden');
+                document.getElementById('privateDetails').classList.add('hidden');
+            } else {
+                alert("Makkal ID not found. Try MKL-123");
+            }
+        }
+
+        function requestAccess() {
+            alert("Request sent to citizen's mobile device.");
+            document.getElementById('notificationArea').classList.remove('hidden');
+        }
+
+        function grantAccess() {
+            consentGranted = true;
+            document.getElementById('notificationArea').classList.add('hidden');
+            document.getElementById('approvedMessage').classList.remove('hidden');
+            
+            // Auto-show the data on the official's screen for the demo
+            showPrivateData();
+        }
+
+        function showPrivateData() {
+            if(consentGranted) {
+                document.getElementById('privateDetails').classList.remove('hidden');
+                document.getElementById('verifiedStatus').classList.add('hidden');
+                
+                // Start a 60-second countdown timer
+                let timeLeft = 60;
+                document.getElementById('timer').innerText = timeLeft;
+                
+                clearInterval(countdown);
+                countdown = setInterval(() => {
+                    timeLeft--;
+                    document.getElementById('timer').innerText = timeLeft;
+                    
+                    if(timeLeft <= 0) {
+                        clearInterval(countdown);
+                        revokeAccess();
+                    }
+                }, 1000);
+            }
+        }
+
+        function revokeAccess() {
+            consentGranted = false;
+            document.getElementById('privateDetails').classList.add('hidden');
+            document.getElementById('verifiedStatus').classList.remove('hidden');
+            document.getElementById('approvedMessage').classList.add('hidden');
+            alert("Time expired. Private data is locked again.");
+        }
+    </script>
+</body>
+</html>
